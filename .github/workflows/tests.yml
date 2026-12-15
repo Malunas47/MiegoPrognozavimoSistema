@@ -1,0 +1,95 @@
+name: Automated Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-2022
+
+    env:
+      MIEGO_DB_CONNECTION: "server=127.0.0.1;port=3307;database=miego_trumes_prognozavimo_informacine_sistema;uid=root;pwd=;"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Prepare MySQL database
+        shell: pwsh
+        run: |
+          $mysqld = Get-Command mysqld.exe -ErrorAction SilentlyContinue
+
+          if ($mysqld) {
+            $server = $mysqld.Source
+          } else {
+            $server = Get-ChildItem "C:\Program Files\MySQL" -Recurse -Filter mysqld.exe |
+              Select-Object -First 1 -ExpandProperty FullName
+          }
+
+          if (-not $server) {
+            throw "MySQL server not found"
+          }
+
+          $bin = Split-Path $server
+          $base = Split-Path $bin
+          $data = Join-Path $env:RUNNER_TEMP "mysql-test-data"
+
+          & $server --no-defaults --initialize-insecure "--basedir=$base" "--datadir=$data"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "MySQL initialization failed"
+          }
+
+          $process = Start-Process $server -ArgumentList @(
+            "--no-defaults",
+            "--basedir=`"$base`"",
+            "--datadir=`"$data`"",
+            "--port=3307",
+            "--bind-address=127.0.0.1",
+            "--mysqlx=OFF"
+          ) -WindowStyle Hidden -PassThru
+
+          $ready = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            & "$bin\mysqladmin.exe" --host=127.0.0.1 --port=3307 --user=root ping 2>$null
+            if ($LASTEXITCODE -eq 0) {
+              $ready = $true
+              break
+            }
+            Start-Sleep -Seconds 2
+          }
+
+          if (-not $ready) {
+            throw "MySQL server failed to start"
+          }
+
+          $sql = (Resolve-Path "Database/miego_trumes_prognozavimo_informacine_sistema.sql").Path
+
+          $import = Start-Process "$bin\mysql.exe" `
+            -ArgumentList "--host=127.0.0.1 --port=3307 --user=root --default-character-set=latin1" `
+            -RedirectStandardInput $sql -NoNewWindow -Wait -PassThru
+
+          if ($import.ExitCode -ne 0) {
+            throw "SQL import failed"
+          }
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --no-restore
+
+      - name: Run tests with code coverage
+        run: dotnet test --no-build --collect:"XPlat Code Coverage"
+
+      - name: Upload code coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-coverage
+          path: "**/coverage.cobertura.xml"
