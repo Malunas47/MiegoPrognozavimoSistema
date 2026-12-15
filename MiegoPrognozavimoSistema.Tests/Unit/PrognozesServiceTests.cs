@@ -104,5 +104,48 @@ namespace MiegoPrognozavimoSistema.Tests.Unit
             //Assert
             Assert.Equal(tiketinasRezultatas, rezultatas.PrognozuojamaMiegoTrukmeMin);
         }
+
+
+        [Theory]
+        [InlineData(60, 480)]
+        [InlineData(61, 460)]
+        [InlineData(120, 460)]
+        [InlineData(121, 445)]
+        public void ApskaiciuotiPrognoze_EkranoLaikasPriesMiega(int ekranoLaikas, int tiketinasRezultatas)
+        {
+            //Arrange
+            var service = new PrognozesService();
+            var duomenys = SukurtiNeutraliusDuomenis();
+            duomenys.EkranoLaikasPriesMieg = ekranoLaikas;
+
+            //Act
+            var rezultatas = service.ApskaiciuotiPrognoze(duomenys);
+
+            //Assert
+            Assert.Equal(tiketinasRezultatas, rezultatas.PrognozuojamaMiegoTrukmeMin);
+        }
+
+        [Theory]
+        [InlineData(0, 470)]
+        [InlineData(29, 480)]
+        [InlineData(30, 500)]
+        [InlineData(90, 500)]
+        [InlineData(91, 480)]
+        public void ApskaiciuotiPrognoze_FizinisAktyvumas(int aktyvumas, int tiketinasRezultatas)
+        {   
+            //Arrange
+            var service = new PrognozesService();
+            var duomenys = SukurtiNeutraliusDuomenis();
+
+            duomenys.FizinisAktyvumasMin = aktyvumas;
+
+            //Act
+            var rezultatas = service.ApskaiciuotiPrognoze(duomenys);
+
+            //Assert
+            Assert.Equal(tiketinasRezultatas, rezultatas.PrognozuojamaMiegoTrukmeMin);
+        }
+
+        
     }
 }
