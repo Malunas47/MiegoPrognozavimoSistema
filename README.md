@@ -41,7 +41,7 @@ Programa nėra interneto svetainė, ji tiesiogiai jungiasi prie MySQL, todėl Ap
 
 ```text
 MiegoPrognozavimoSistema/
-├── .github/workflows/tests.yml        # GitHub Actions konfigūracija
+├── .github/workflows/tests.yml       # GitHub Actions konfigūracija
 ├── Database/                         # SQL duomenų bazė ir prisijungimas
 ├── Forms/                            # Windows Forms naudotojo sąsaja
 ├── Models/                           # Duomenų modeliai
@@ -49,7 +49,7 @@ MiegoPrognozavimoSistema/
 ├── Services/                         # Programos verslo logika
 ├── MiegoPrognozavimoSistema.Tests/
 │   ├── Unit/                         # Vienetų testai
-│   └── Integraciniai/                 # Integraciniai testai
+│   └── Integraciniai/                # Integraciniai testai
 ├── MiegoPrognozavimoSistema.csproj
 ├── MiegoPrognozavimoSistema.sln
 └── README.md
@@ -70,13 +70,11 @@ Jeigu projektas jau atsisiųstas, pakanka atsidaryti jo šakninį katalogą.
 
 ### 4.2. Duomenų bazės paruošimas naudojant WampServer
 
-1. Paleisti WampServer ir palaukti, kol bus paleista MySQL tarnyba.
+1. Paleisti WampServer ir palaukti, kol bus paleista MySQL serveris.
 2. Atsidaryti phpMyAdmin (įprastai `http://localhost/phpmyadmin/`).
 3. Pasirinkti **Import** ir įkelti projekto SQL failą:
    `Database/miego_trumes_prognozavimo_informacine_sistema.sql`.
 4. Įsitikinti, kad sukurta duomenų bazė `miego_trumes_prognozavimo_informacine_sistema` su reikalingomis lentelėmis ir pradiniais duomenimis.
-
-SQL skriptas pats sukuria duomenų bazę ir importuoja lenteles. Jei naudojamas originalus SQL failas, importui galima pasirinkti `latin1` koduotę, kaip ir CI aplinkoje.
 
 Pagal numatytąją konfigūraciją programa jungiasi prie vietinio MySQL serverio:
 
@@ -111,7 +109,7 @@ kaip paleidžiamą projektą ir paspausti **F5**. Atsidarius prisijungimo langui
 
 ## 5. Automatinių testų vykdymas
 
-Testai yra atskirame `MiegoPrognozavimoSistema.Tests` projekte. Testuose naudojama Arrange–Act–Assert (AAA) struktūra, tikrinami teigiami, neigiami ir ribinių reikšmių scenarijai.
+Testai yra atskirame `MiegoPrognozavimoSistema.Tests` projekte. Testuose tikrinami teigiami, neigiami ir ribinių reikšmių scenarijai.
 
 ### Testų tipai
 
