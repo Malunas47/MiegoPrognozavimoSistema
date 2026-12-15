@@ -40,9 +40,8 @@ namespace MiegoPrognozavimoSistema.Tests.Unit
         }
 
         //Demonstracinis klaidingas testas
-        /*
          [Fact]
-        public void ApskaiciuotiPrognoze_NeutralusDuomenys_Grazina480min()
+        public void ApskaiciuotiPrognoze_NeutralusDuomenys_Grazina481min()
         {
             //Arrange
             var service = new PrognozesService();
@@ -55,7 +54,7 @@ namespace MiegoPrognozavimoSistema.Tests.Unit
             //Assert
             Assert.Equal(481, rezultatas.PrognozuojamaMiegoTrukmeMin);
         }
-         */
+         
 
         [Theory]
         [InlineData(1, 450)]
