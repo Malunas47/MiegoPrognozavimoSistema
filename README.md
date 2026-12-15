@@ -2,56 +2,49 @@
 
 ## 1. Projekto aprašymas
 
-Miego trukmės prognozavimo informacinė sistema.
+Tai C# kalba sukurta Windows Forms programa, skirta miego duomenims kaupti, miego trukmei prognozuoti ir rekomendacijoms pateikti.
 
-C# kalba sukurta Windows Forms darbalaukio programa, skirta miego ir su juo susijusių kasdienės veiklos duomenų registravimui, 
-miego trukmės prognozavimui bei rekomendacijų generavimui.
+Naudotojas gali užsiregistruoti, prisijungti, įvesti miego ir dienos veiklos duomenis bei peržiūrėti miego istoriją. Pagal įvestus duomenis programa apskaičiuoja miego trukmės prognozę ir pateikia rekomendaciją.
 
-Naudotojas gali užsiregistruoti, prisijungti, įvesti miego ir dienos duomenis, peržiūrėti miego istoriją, gauti apskaičiuotą miego trukmės prognozę,
-bei rekomendacijas. Prognozė apskaičiuojama taikant programoje aprašytas taisykles, atsižvelgiant į miego kokybės, dienos veiklos, mitybos, streso, 
-sveikatos ir aplinkos rodiklius.
-
-### Projekto autorius ir atsakomybės
-
-Matas Remeika: programos kūrimas, duomenų bazės paruošimas, testų projektavimas ir realizavimas.
+**Projekto autorius:** Matas Remeika – programos kūrimas, duomenų bazės paruošimas, testų rašymas, GitHub Actions konfigūravimas ir dokumentacija.
 
 Projektas atliktas individualiai.
 
-## 2. Naudojamos technologijos ir reikalavimai
+## 2. Naudojamos technologijos ir įrankiai
 
 | Technologija / įrankis | Versija arba paskirtis |
 | --- | --- |
 | Windows | Windows 10 / 11 |
 | Visual Studio | 2022 (17.14), su .NET desktop development komponentais |
-| .NET | Tikslinė programos platforma: .NET 8 (`net8.0-windows`); rekomenduojamas .NET 8 SDK |
-| C# / Windows Forms | Darbalaukio programa ir grafinė naudotojo sąsaja |
-| WampServer | 3.0.6 – vietinė duomenų bazės aplinka, naudota kuriant projektą |
-| MySQL | 5.7.14 – vietinė duomenų bazė WampServer aplinkoje |
-| MySql.Data | 9.7.0 – C# prisijungimas prie MySQL |
-| xUnit | 2.5.3 – vienetų ir integraciniai testai |
-| xunit.runner.visualstudio | 2.5.3 – testų vykdymas Visual Studio aplinkoje |
+| .NET SDK | 8.0 (projekto platforma `net8.0-windows`) |
+| C# / Windows Forms | Programos kodas ir naudotojo sąsaja |
+| WampServer | 3.0.6 – vietinė duomenų bazės aplinka |
+| MySQL | 5.7.14 – duomenų bazė vietinėje aplinkoje |
+| MySql.Data | 9.7.0 – prisijungimas prie MySQL |
+| xUnit | 2.5.3 – Unit ir integraciniai testai |
+| xunit.runner.visualstudio | 2.5.3 – testų paleidimas Visual Studio |
 | Microsoft.NET.Test.Sdk | 17.8.0 |
-| coverlet.collector | 6.0.0 – kodo padengimo rinkimas |
-| Git / GitHub Actions | Versijų kontrolė ir automatinis testų vykdymas |
+| coverlet.collector | 6.0.0 – kodo padengimo skaičiavimas |
+| Git / GitHub Actions | Kodo versijų valdymas ir automatinis testų paleidimas |
 
-Vietinėje aplinkoje WampServer naudojamas MySQL tarnybai paleisti ir duomenų bazei administruoti per phpMyAdmin. 
-Programa nėra interneto svetainė, ji tiesiogiai jungiasi prie MySQL, todėl Apache ir PHP programos veikimui nėra būtini.
+WampServer naudojamas MySQL serveriui paleisti ir duomenų bazei valdyti per phpMyAdmin. Programa nėra interneto svetainė, todėl pačiai programai Apache ir PHP nereikalingi.
 
 ## 3. Projekto struktūra
 
 ```text
 MiegoPrognozavimoSistema/
-├── .github/workflows/tests.yml       # GitHub Actions konfigūracija
-├── Database/                         # SQL duomenų bazė ir prisijungimas
-├── Forms/                            # Windows Forms naudotojo sąsaja
-├── Models/                           # Duomenų modeliai
-├── Repositories/                     # Duomenų bazės užklausos
-├── Services/                         # Programos verslo logika
+├── .github/workflows/tests.yml
+├── Database/                      # Duomenų bazė ir prisijungimas
+├── Forms/                         # Naudotojo sąsaja
+├── Models/                        # Duomenų modeliai
+├── Repositories/                  # Duomenų bazės užklausos
+├── Services/                      # Programos logika
 ├── MiegoPrognozavimoSistema.Tests/
-│   ├── Unit/                         # Vienetų testai
-│   └── Integraciniai/                # Integraciniai testai
+│   ├── Unit/
+│   └── Integraciniai/
 ├── MiegoPrognozavimoSistema.csproj
 ├── MiegoPrognozavimoSistema.sln
+├── QUALITY_STRATEGY.md
 └── README.md
 ```
 
@@ -66,32 +59,36 @@ git clone https://github.com/Malunas47/MiegoPrognozavimoSistema.git
 cd MiegoPrognozavimoSistema
 ```
 
-Jeigu projektas jau atsisiųstas, pakanka atsidaryti jo šakninį katalogą.
+Jei projektas jau atsisiųstas, reikia atidaryti jo pagrindinį katalogą.
 
-### 4.2. Duomenų bazės paruošimas naudojant WampServer
+### 4.2. Duomenų bazės paruošimas
 
-1. Paleisti WampServer ir palaukti, kol bus paleista MySQL serveris.
-2. Atsidaryti phpMyAdmin (įprastai `http://localhost/phpmyadmin/`).
-3. Pasirinkti **Import** ir įkelti projekto SQL failą:
-   `Database/miego_trumes_prognozavimo_informacine_sistema.sql`.
-4. Įsitikinti, kad sukurta duomenų bazė `miego_trumes_prognozavimo_informacine_sistema` su reikalingomis lentelėmis ir pradiniais duomenimis.
+1. Paleisti WampServer ir įsitikinti, kad veikia MySQL.
+2. Atidaryti phpMyAdmin (`http://localhost/phpmyadmin/`).
+3. Pasirinkti **Import** ir įkelti failą `Database/miego_trumes_prognozavimo_informacine_sistema.sql`.
+4. Patikrinti, ar sukurta duomenų bazė `miego_trumes_prognozavimo_informacine_sistema` su lentelėmis ir pradiniais duomenimis.
 
-Pagal numatytąją konfigūraciją programa jungiasi prie vietinio MySQL serverio:
+Numatytieji prisijungimo nustatymai:
 
 | Parametras | Reikšmė |
 | --- | --- |
 | Serveris | localhost |
-| Prievadas | 3306 (numatytasis MySQL) |
+| Prievadas | 3306 |
 | Duomenų bazė | miego_trumes_prognozavimo_informacine_sistema |
-| Naudotojas | root (vietinė kūrimo aplinka) |
+| Naudotojas | root |
+| Slaptažodis | Tuščias (vietinėje WAMP aplinkoje) |
 
-Numatytoji projekto konfigūracija skirta lokaliai WAMP aplinkai su tuščiu `root` slaptažodžiu. Jeigu naudojamas kitas naudotojas, prievadas arba slaptažodis, 
-prisijungimo eilutę galima nustatyti aplinkos kintamuoju `MIEGO_DB_CONNECTION`, nekeičiant programos kodo. Naudoti savo testinės duomenų bazės duomenis, o 
-tikrų slaptažodžių nekelti į GitHub.
+Jei prisijungimo duomenys kitokie, juos galima nurodyti PowerShell terminale naudojant aplinkos kintamąjį `MIEGO_DB_CONNECTION`. Pavyzdys:
 
-### 4.3. Priklausomybių įdiegimas ir kompiliavimas
+```powershell
+$env:MIEGO_DB_CONNECTION = "server=localhost;port=3306;database=miego_trumes_prognozavimo_informacine_sistema;uid=root;pwd=;"
+```
 
-Projekto šakniniame kataloge vykdyti:
+Testavimui naudoti testinius duomenis. Tikrų slaptažodžių nekelti į GitHub.
+
+### 4.3. Priklausomybių įdiegimas ir projekto kompiliavimas
+
+Projekto pagrindiniame kataloge vykdyti:
 
 ```powershell
 dotnet restore MiegoPrognozavimoSistema.sln
@@ -104,22 +101,19 @@ dotnet build MiegoPrognozavimoSistema.sln --no-restore
 dotnet run --project MiegoPrognozavimoSistema.csproj
 ```
 
-Alternatyviai atidaryti `MiegoPrognozavimoSistema.sln` su Visual Studio 2022, nustatyti `MiegoPrognozavimoSistema` 
-kaip paleidžiamą projektą ir paspausti **F5**. Atsidarius prisijungimo langui galima pasirinkti registraciją ir susikurti naudotoją.
+Taip pat galima atidaryti `MiegoPrognozavimoSistema.sln` su Visual Studio 2022, pasirinkti pagrindinį programos projektą ir paspausti **F5**.
 
-## 5. Automatinių testų vykdymas
+## 5. Testų paleidimas
 
-Testai yra atskirame `MiegoPrognozavimoSistema.Tests` projekte. Testuose tikrinami teigiami, neigiami ir ribinių reikšmių scenarijai.
+Visi testai yra atskirame `MiegoPrognozavimoSistema.Tests` projekte.
 
-### Testų tipai
+| Testų tipas | Atvejų skaičius | Kas tikrinama |
+| --- | ---: | --- |
+| Unit | 43 | Prisijungimo laukų tikrinimas, miego prognozės skaičiavimas ir rekomendacijos tipo parinkimas. |
+| Integraciniai | 7 | Naudotojų paieška ir saugojimas, miego įrašų saugojimas ir nuskaitymas, rekomendacijos egzistavimo tikrinimas. |
+| Iš viso | 50 | Įprasti testavimo atvejai. |
 
-| Testų tipas | Tikrinamos dalys |
-| --- | --- |
-| Unit testai (43 testavimo atvejai) | Prisijungimo įvesties patikrinimas, miego prognozės skaičiavimas, rekomendacijų generavimas. |
-| Integraciniai testai (4 testai) | Naudotojo paieška, egzistavimo patikrinimas, išsaugojimas MySQL duomenų bazėje. |
-
-Integraciniams testams reikalinga veikianti MySQL duomenų bazė. Testai naudoja unikalius testinių naudotojų duomenis, 
-o sukurti įrašai pašalinami po testo. Rekomenduojama naudoti tik testinius duomenis.
+Unit testams duomenų bazės nereikia. Integraciniams testams reikia veikiančios MySQL duomenų bazės. Testuose naudojami unikalūs naudotojų duomenys, o sukurti įrašai pašalinami po testo.
 
 ### Visų testų paleidimas
 
@@ -139,47 +133,46 @@ dotnet test MiegoPrognozavimoSistema.sln --filter "FullyQualifiedName~MiegoProgn
 dotnet test MiegoPrognozavimoSistema.sln --filter "FullyQualifiedName~MiegoPrognozavimoSistema.Tests.Integraciniai"
 ```
 
-Testus taip pat galima paleisti naudojant Visual Studio meniu **Test → Run All Tests** ir stebėti rezultatus **Test Explorer** lange.
+Testus taip pat galima paleisti Visual Studio meniu **Test → Run All Tests**. Rezultatai rodomi **Test Explorer** lange.
 
-### Kodo padengimo (Code Coverage) ataskaita
+### Kodo padengimas (Code Coverage)
 
 ```powershell
 dotnet test MiegoPrognozavimoSistema.sln --collect:"XPlat Code Coverage"
 ```
 
-Ataskaita išsaugoma Cobertura XML formatu testų projekto kataloge:
+Ataskaita išsaugoma šiame kataloge:
 
 ```text
 MiegoPrognozavimoSistema.Tests/TestResults/<vykdymo-id>/coverage.cobertura.xml
 ```
 
-Ataskaitoje pateikiamas eilučių ir sąlygų šakų padengimas. Bendras projekto padengimas apima ir Windows Forms bei automatiškai
-generuojamus failus, todėl svarbu atskirai vertinti verslo logikos klasių padengimą.
+Ataskaitoje galima matyti, kokią dalį kodo eilučių ir sąlygų patikrino testai. Bendras projekto padengimas apima ir Windows Forms kodą, kuris nėra testuojamas automatiniais UI testais.
 
-## 6. CI/CD automatizacija (GitHub Actions)
+## 6. GitHub Actions (CI/CD)
 
-Automatizacijos konfigūracija: [tests.yml](.github/workflows/tests.yml).
+Konfigūracijos failas: [tests.yml](.github/workflows/tests.yml).
 
-Automatinis vykdymas inicijuojamas po kiekvieno `git push` ir `pull_request` įvykio. Vykdymas atliekamas GitHub serveryje nepriklausomai nuo to, ar testai prieš tai paleisti lokaliai.
+Kiekvieną kartą atlikus `git push` arba sukūrus Pull Request, GitHub automatiškai paleidžia testus. Testų nereikia prieš tai paleisti savo kompiuteryje.
 
-GitHub Actions naudoja `windows-2022` aplinką, kurioje:
+GitHub Actions naudoja Windows 2022 aplinką ir atlieka šiuos veiksmus:
 
-1. Atsisiunčiamas projekto kodas.
-2. Paruošiamas .NET 8 SDK.
-3. Inicializuojamas atskiras MySQL serveris `3307` prievadu ir importuojamas SQL skriptas. Vietinis WampServer tam nereikalingas.
-4. Atkuriamos priklausomybės (`dotnet restore`).
-5. Kompiliuojamas projektas (`dotnet build --no-restore`).
-6. Vykdomi visi testai ir renkamas kodo padengimas (`dotnet test --no-build --collect:"XPlat Code Coverage"`).
-7. Sėkmingo vykdymo atveju kodo padengimo ataskaita išsaugoma GitHub Actions artefakte `code-coverage`.
+1. Atsisiunčia projekto kodą ir paruošia .NET 8.
+2. Paleidžia atskirą MySQL serverį (3307 prievadu) ir importuoja SQL failą.
+3. Įdiegia priklausomybes ir sukompiliuoja projektą.
+4. Paleidžia visus testus ir skaičiuoja kodo padengimą.
+5. Jei testai praeina, išsaugo padengimo ataskaitą kaip `code-coverage` artefaktą.
 
-### Vykdymo rezultatų įrodymai
+### Testų vykdymo įrodymai
 
-- [Naujausio vykdymo būsena ir istorija](https://github.com/Malunas47/MiegoPrognozavimoSistema/actions/workflows/tests.yml) – aktualus rezultatas taip pat rodomas puslapio viršuje esančiame būsenos ženklelyje.
-- [Sėkmingas vykdymas Nr. 3 – Added additional tests_1](https://github.com/Malunas47/MiegoPrognozavimoSistema/actions/runs/49504544277), 2026-12-15 – visi testai sėkmingai įvykdyti.
-- [Nesėkmingas demonstracinis vykdymas Nr. 5 – Blogas testas](https://github.com/Malunas47/MiegoPrognozavimoSistema/actions/runs/49506537661), 2026-12-15 – CI aptiko tyčia nesėkmingą Unit testą.
+- [GitHub Actions vykdymų istorija ir naujausia būsena](https://github.com/Malunas47/MiegoPrognozavimoSistema/actions/workflows/tests.yml).
+- [Ankstesnis sėkmingas vykdymas Nr. 3 – Added additional tests_1](https://github.com/Malunas47/MiegoPrognozavimoSistema/actions/runs/49504544277), 2026-12-15.
+- [Ankstesnis nesėkmingas vykdymas Nr. 5](https://github.com/Malunas47/MiegoPrognozavimoSistema/actions/runs/49506537661), 2026-12-15.
 
-Demonstracijos metu prognozės teste tikėtinas rezultatas buvo 481 min., nors programa grąžino 480 min. Dėl to CI vykdymas gavo `Failure` būseną. Po demonstracijos klaidingas testas užkomentuotas (commit `6cd01c0`), o originalus teisingas testas paliktas.
+Paskutinis GitHub Actions vykdymas buvo nesėkmingas (Failure). Pristatymo metu buvo parodyta, kaip GitHub Actions reaguoja, kai testas nepraeina. Ankstesnio sėkmingo vykdymo nuoroda pateikta aukščiau.
 
-CI skaičiuoja kodo padengimą, tačiau netaiko privalomo minimalaus padengimo slenksčio. Nesėkmingas testas sustabdo sėkmingą vykdymą; padengimo procentas vertinamas pagal sugeneruotą ataskaitą.
+Kodo padengimo ataskaitą galima atsisiųsti pasirinkus **Actions → Automated Tests → sėkmingas vykdymas → Artifacts → code-coverage**.
 
-Norint atsisiųsti ataskaitą, GitHub pasirinkti **Actions → Automated Tests → sėkmingas vykdymas → Artifacts → code-coverage**.
+GitHub Actions skaičiuoja kodo padengimą, tačiau nėra nustatytas minimalus procentas, dėl kurio vykdymas būtų sustabdytas.
+
+Daugiau apie testavimo metodus ir rizikas: [QUALITY_STRATEGY.md](QUALITY_STRATEGY.md).
